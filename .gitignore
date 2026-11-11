@@ -1,0 +1,18 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Local environment values; keep the placeholder template tracked
+.env
+.env.*
+!.env.example
+
+# Local tooling state
+.vercel/
+supabase/.temp/
+.DS_Store
+Thumbs.db
+
+# Editor-local state (project configuration may be committed deliberately)
+.vscode/*.code-workspace
