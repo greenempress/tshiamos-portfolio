@@ -17,7 +17,7 @@ MCP is a separate developer tool connection. It is never used by the deployed we
 1. Install a current Node.js LTS release (npm is included).
 2. The Supabase CLI is needed only for the later database phase. Docker Desktop is needed only if local Supabase services are chosen.
 3. Before database setup, create or select the intended Supabase development project. Do not send tokens, database passwords, service-role keys, or secret keys.
-4. No environment file or Supabase connection is needed for the application foundation. When database integration is planned, set only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from the selected project's Dashboard in an ignored `.env.local` file. Both are browser-visible configuration; RLS must protect data. Never use a service-role/secret key in a `VITE_` variable.
+4. The typed Supabase client reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from the environment. To use it, set both values from the selected project's Dashboard in an ignored `.env.local` file. Both are browser-visible configuration; RLS must protect data. Never use a service-role/secret key in a `VITE_` variable.
 5. Supply only the real portfolio details you want published. Placeholder seed content must be clearly labeled and must not fabricate education, employment, achievements, or identity details.
 
 ## Local setup
@@ -38,30 +38,30 @@ npm test
 npm run build
 ```
 
-Use `npm run format` to format source files and `npm run format:check` to check formatting. No `.env` file is required for this placeholder-only shell. When Supabase integration is added, copy `.env.example` to `.env.local` and replace the placeholders locally. Vite embeds `VITE_` values into client code, so these values must never be secrets.
+Use `npm run format` to format source files and `npm run format:check` to check formatting. Copy `.env.example` to `.env.local` and replace its placeholders locally before using the Supabase client. The client reports a clear configuration error if either variable is missing. Vite embeds `VITE_` values into client code, so these values must never be secrets.
 
 ## Supabase MCP in VS Code
 
 The official Supabase server is `https://mcp.supabase.com/mcp`. Current Supabase docs support URL parameters `project_ref`, `read_only=true`, and `features`. For the initial schema-inspection phase, use a project-scoped URL with only `database,docs` enabled and read-only mode. Do not invent the project reference or configure an unscoped connection.
 
-The confirmed development project reference is `odshotoycncphhlwkfup`. Its project-scoped VS Code configuration is saved in `.vscode/mcp.json`, in read-only mode with only the `database` and `docs` tool groups enabled. The config contains no credentials.
+The configured Supabase project reference is `bwnkedxqfaxitonjnupt`. Its project-scoped VS Code configuration is saved in `.vscode/mcp.json`, in read-only mode with only the `database` and `docs` tool groups enabled. The config contains no credentials.
 
 ```json
 {
   "servers": {
     "supabase": {
       "type": "http",
-      "url": "https://mcp.supabase.com/mcp?project_ref=odshotoycncphhlwkfup&read_only=true&features=database,docs"
+      "url": "https://mcp.supabase.com/mcp?project_ref=bwnkedxqfaxitonjnupt&read_only=true&features=database,docs"
     }
   }
 }
 ```
 
-This matches Supabase's VS Code example and uses the VS Code format (`servers`). Current VS Code docs also support workspace-root `.mcp.json` for the portable format (`mcpServers`); do not mix the two schemas. Copilot harness sessions receive eligible VS Code-format servers through VS Code forwarding, while the harness does not read `.vscode/mcp.json` directly. Reload the VS Code window if needed, then complete the Supabase OAuth browser flow when prompted. Keep tool approval enabled. Verify by explicitly asking the agent to use the Supabase server to list tables in the selected project and inspect the returned tool result. The configuration is in place, but OAuth and a successful MCP tool call still need to be completed in VS Code.
+This matches Supabase's VS Code example and uses the VS Code format (`servers`). Current VS Code docs also support workspace-root `.mcp.json` for the portable format (`mcpServers`); do not mix the two schemas. Copilot harness sessions receive eligible VS Code-format servers through VS Code forwarding, while the harness does not read `.vscode/mcp.json` directly. Reload the VS Code window if needed, then complete the Supabase OAuth browser flow when prompted. Keep tool approval enabled. Verify by explicitly asking the agent to use the Supabase server to list tables in the selected project and inspect the returned tool result. The updated project reference is not verified until a successful read-only MCP tool call confirms it after reconnecting.
 
 Do not place a PAT, OAuth secret, database password, or any other credential in a committed MCP file. Read-only mode and narrow feature groups are intentional. If write-capable MCP tools are later needed, first explain the requested operation, its impact, and the environment; change permissions only for that task and retain manual approval. Ask for explicit approval before destructive SQL, permission changes, or production writes. MCP being configured or authenticated is not a website runtime dependency.
 
-Official references: [Supabase MCP](https://supabase.com/docs/guides/ai-tools/mcp) and [VS Code MCP setup](https://code.visualstudio.com/docs/agent-customization/mcp-servers). The project-scoped read-only connection was verified with a `list_tables` call; it returned no tables in the `public` schema. No database changes were made.
+Official references: [Supabase MCP](https://supabase.com/docs/guides/ai-tools/mcp) and [VS Code MCP setup](https://code.visualstudio.com/docs/agent-customization/mcp-servers). Before this update, the prior project-scoped read-only connection was verified with a `list_tables` call; that does not verify the newly configured project reference. No database changes were made.
 
 ## Database and security
 

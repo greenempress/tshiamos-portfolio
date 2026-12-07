@@ -1,70 +1,81 @@
-import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
 import { HomePage } from '../features/portfolio/pages/HomePage'
+import { ProjectsPage } from '../features/portfolio/pages/ProjectsPage'
+import { WritingPage } from '../features/portfolio/pages/WritingPage'
+import { PageMetadata } from '../features/portfolio/components/PageMetadata'
+
+function RouteFocusManager() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [pathname])
+
+  return null
+}
 
 function SiteLayout() {
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
+    <div className="min-h-screen bg-[#F8F7FC] text-[#242033]">
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      <header className="border-b border-stone-200 bg-stone-50/90">
+      <header className="border-b border-[#E5E0F0] bg-[#F8F7FC]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5 sm:px-10">
           <Link
             aria-label="Portfolio home"
-            className="text-sm font-semibold tracking-[0.16em] text-stone-900 uppercase"
+            className="text-sm font-semibold tracking-[0.16em] text-[#242033] uppercase"
             to="/"
           >
             Portfolio
           </Link>
           <nav aria-label="Main navigation">
-            <ul className="flex items-center gap-6 text-sm text-stone-600">
+            <ul className="flex items-center gap-3 text-sm text-[#69627B] sm:gap-6">
               <li>
-                <Link className="nav-link" to="/">
+                <NavLink className="nav-link" to="/">
                   Home
-                </Link>
+                </NavLink>
               </li>
               <li>
-                <Link className="nav-link" to="/projects">
+                <NavLink className="nav-link" to="/projects">
                   Projects
-                </Link>
+                </NavLink>
+              </li>
+              <li>
+                <NavLink className="nav-link" to="/writing">
+                  Writing
+                </NavLink>
               </li>
             </ul>
           </nav>
         </div>
       </header>
       <main
-        className="mx-auto flex min-h-[calc(100vh-9rem)] max-w-6xl flex-col px-6 py-16 sm:px-10 sm:py-24"
+        className="mx-auto min-h-[calc(100vh-9rem)] max-w-7xl px-6 sm:px-10"
         id="main-content"
+        tabIndex={-1}
       >
         <Outlet />
       </main>
-      <footer className="border-t border-stone-200 px-6 py-6 text-center text-xs text-stone-500 sm:px-10">
-        Portfolio
+      <footer className="border-t border-[#E5E0F0] px-6 py-8 sm:px-10">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 text-sm text-[#69627B] sm:flex-row sm:items-center sm:justify-between">
+          <p>Portfolio</p>
+          <p>Built with care for clarity and accessibility.</p>
+        </div>
       </footer>
     </div>
-  )
-}
-
-function ProjectsPage() {
-  return (
-    <section aria-labelledby="projects-heading" className="m-auto w-full max-w-2xl">
-      <p className="mb-4 text-sm font-medium tracking-[0.18em] text-emerald-800 uppercase">
-        Selected work
-      </p>
-      <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl" id="projects-heading">
-        Projects
-      </h1>
-      <p className="mt-6 max-w-xl text-lg leading-8 text-stone-600">
-        No projects have been added yet.
-      </p>
-    </section>
   )
 }
 
 function NotFoundPage() {
   return (
     <section aria-labelledby="not-found-heading" className="m-auto w-full max-w-2xl">
-      <p className="mb-4 text-sm font-medium tracking-[0.18em] text-emerald-800 uppercase">404</p>
+      <PageMetadata
+        title="Page not found | Tshiamo's Portfolio"
+        description="The requested portfolio page could not be found."
+      />
+      <p className="mb-4 text-sm font-medium tracking-[0.18em] text-[#7656B5] uppercase">404</p>
       <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl" id="not-found-heading">
         Page not found
       </h1>
@@ -82,10 +93,12 @@ function NotFoundPage() {
 export function App() {
   return (
     <BrowserRouter>
+      <RouteFocusManager />
       <Routes>
         <Route element={<SiteLayout />}>
           <Route element={<HomePage />} index />
           <Route element={<ProjectsPage />} path="projects" />
+          <Route element={<WritingPage />} path="writing" />
           <Route element={<NotFoundPage />} path="*" />
         </Route>
       </Routes>

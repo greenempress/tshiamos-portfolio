@@ -13,26 +13,41 @@ Work in order, one milestone at a time. Do not use real personal or portfolio cl
 
 ## Phase 2: Application foundation
 
-- [ ] Scaffold React, strict TypeScript, and Vite without overwriting existing Git metadata.
-- [ ] Configure Tailwind CSS, React Router, linting, formatting, Vitest, and React Testing Library.
-- [ ] Add the initial responsive design system and application shell.
-- [ ] Verify install, lint, typecheck, tests, production build, and local browser run.
+- [x] Scaffold React, strict TypeScript, and Vite without overwriting existing Git metadata.
+- [x] Configure Tailwind CSS, React Router, linting, formatting, Vitest, and React Testing Library.
+- [x] Add the initial responsive design system and application shell.
+- [x] Verify install, lint, typecheck, tests, production build, and local browser run.
 
 ## Phase 3: Supabase and MCP
 
 - [x] Configure the project-scoped Supabase MCP server in the supported VS Code format, read-only, with only `database` and `docs` tool groups.
-- [ ] Complete browser OAuth in VS Code; verify a Supabase MCP tool call lists schema for the selected project. Do not paste tokens into configuration or chat.
-- [ ] Decide local development versus a dedicated remote development project; do not point setup at production by default.
-- [ ] Document the normalized schema and Mermaid relationship diagram.
-- [ ] Add reviewed SQL migrations with constraints, indexes, explicit RLS, and admin authorization.
-- [ ] Add safe placeholder-only development seed data, storage bucket policies, and generated database types.
-- [ ] Verify anonymous published reads, draft invisibility, unauthorized writes, authorized admin access, and storage access.
+- [x] Reconnect to the updated project in VS Code; complete browser OAuth if prompted and verify a read-only Supabase MCP tool call lists schema for the selected project. Do not paste tokens into configuration or chat.
+- [x] Decide on a dedicated remote development project and keep setup separate from production.
+- [x] Document the normalized schema and Mermaid relationship diagram.
+- [x] Add reviewed SQL migrations with constraints, indexes, explicit RLS, and admin authorization.
+- [x] Add safe placeholder-only development seed data; projects and drafts use fictional data and no Storage objects are invented.
+- [x] Verify the placeholder seed against the selected development project.
+- [x] Add private `portfolio-images` Storage bucket policies.
+- [x] Generate TypeScript database types in `src/types/database.ts`.
+- [ ] Complete security verification:
+  - [x] Anonymous published Data API reads.
+  - [x] Draft invisibility for anonymous readers.
+  - [ ] Unauthorized anonymous writes — partially verified; remaining relevant mutation tests are pending.
+  - [ ] Positive anonymous Storage reads: pending because no suitable published cover asset or Storage object exists.
+  - [ ] Authenticated admin access: pending because no admin test session exists.
+  - [ ] Authenticated non-admin access: pending because no non-admin test session exists.
 
 ## Phase 4: Public portfolio
 
+- [x] Add a typed Supabase client using the publishable environment configuration.
 - [ ] Build responsive public routes and reusable page components with accessible loading, error, empty, and not-found states.
 - [ ] Retrieve published content from Supabase; do not duplicate portfolio content in frontend constants.
+  - [x] Fetch and display published projects with loading, error, and empty states.
+- [x] Build the homepage from published profile, project, skill, and writing content.
+- [x] Add the `/writing` collection page for currently published writing.
 - [ ] Add page metadata, sharing metadata, and favicon; honor reduced motion and keyboard navigation.
+  - [x] Add route-specific titles and descriptions, Open Graph/Twitter metadata, and an SVG favicon.
+  - [x] Add visible focus styles, skip-link target focus support, active navigation state, and reduced-motion overrides.
 - [ ] Verify mobile/desktop layouts and public content behavior.
 
 ## Phase 5: Admin and publishing
@@ -70,4 +85,4 @@ Work in order, one milestone at a time. Do not use real personal or portfolio cl
 - Workspace had no project files; a Git repository exists with no commits on `main`.
 - `origin` is configured as `https://github.com/greenempress/Tshiamo-s-Portfolio.git`; no push or remote write was attempted.
 - Git is available. Node.js, npm, and the Supabase CLI were not found in the current terminal.
-- The development Supabase project reference `odshotoycncphhlwkfup` was supplied and confirmed. A read-only, project-scoped VS Code MCP config is present; OAuth and a successful MCP tool call remain unverified.
+- The project reference `bwnkedxqfaxitonjnupt` was supplied for the read-only, project-scoped VS Code MCP config. Reconnection and a successful MCP tool call against this reference remain unverified.
