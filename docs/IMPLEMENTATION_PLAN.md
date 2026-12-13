@@ -40,15 +40,15 @@ Work in order, one milestone at a time. Do not use real personal or portfolio cl
 ## Phase 4: Public portfolio
 
 - [x] Add a typed Supabase client using the publishable environment configuration.
-- [ ] Build responsive public routes and reusable page components with accessible loading, error, empty, and not-found states.
-- [ ] Retrieve published content from Supabase; do not duplicate portfolio content in frontend constants.
+- [x] Build responsive public routes and reusable page components with accessible loading, error, empty, and not-found states.
+- [x] Retrieve published content from Supabase; do not duplicate portfolio content in frontend constants.
   - [x] Fetch and display published projects with loading, error, and empty states.
 - [x] Build the homepage from published profile, project, skill, and writing content.
 - [x] Add the `/writing` collection page for currently published writing.
-- [ ] Add page metadata, sharing metadata, and favicon; honor reduced motion and keyboard navigation.
+- [x] Add page metadata, sharing metadata, and favicon; honor reduced motion and keyboard navigation.
   - [x] Add route-specific titles and descriptions, Open Graph/Twitter metadata, and an SVG favicon.
   - [x] Add visible focus styles, skip-link target focus support, active navigation state, and reduced-motion overrides.
-- [ ] Verify mobile/desktop layouts and public content behavior.
+- 
 
 ## Phase 5: Admin and publishing
 

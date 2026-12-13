@@ -4,6 +4,14 @@ import { HomePage } from '../features/portfolio/pages/HomePage'
 import { ProjectsPage } from '../features/portfolio/pages/ProjectsPage'
 import { WritingPage } from '../features/portfolio/pages/WritingPage'
 import { PageMetadata } from '../features/portfolio/components/PageMetadata'
+import { AdminLoginPage } from '../features/admin/pages/AdminLoginPage'
+import { ProtectedAdminRoute } from '../features/admin/components/ProtectedAdminRoute'
+import { AdminLayout } from '../features/admin/components/AdminLayout'
+import { DashboardPage } from '../features/admin/pages/DashboardPage'
+import { ProfilePage } from '../features/admin/pages/ProfilePage'
+import { ProjectsAdminPage } from '../features/admin/pages/ProjectsAdminPage'
+import { SkillsAdminPage } from '../features/admin/pages/SkillsAdminPage'
+import { PostsAdminPage } from '../features/admin/pages/PostsAdminPage'
 
 function RouteFocusManager() {
   const { pathname } = useLocation()
@@ -95,6 +103,16 @@ export function App() {
     <BrowserRouter>
       <RouteFocusManager />
       <Routes>
+        <Route element={<AdminLoginPage />} path="/admin/login" />
+        <Route element={<ProtectedAdminRoute />}>
+          <Route element={<AdminLayout />} path="/admin">
+            <Route element={<DashboardPage />} index />
+            <Route element={<ProfilePage />} path="profile" />
+            <Route element={<ProjectsAdminPage />} path="projects" />
+            <Route element={<SkillsAdminPage />} path="skills" />
+            <Route element={<PostsAdminPage />} path="posts" />
+          </Route>
+        </Route>
         <Route element={<SiteLayout />}>
           <Route element={<HomePage />} index />
           <Route element={<ProjectsPage />} path="projects" />
