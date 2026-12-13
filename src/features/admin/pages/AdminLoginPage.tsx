@@ -39,7 +39,7 @@ export function AdminLoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F8F7FC] px-6">
+    <main className="admin flex min-h-screen items-center justify-center px-6">
       <form
         className="w-full max-w-md rounded-3xl border border-[#DDD8EA] bg-white p-7 shadow-[0_20px_60px_rgba(71,57,101,.08)] sm:p-9"
         onSubmit={(event) => void submit(event)}

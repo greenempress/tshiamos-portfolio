@@ -23,15 +23,15 @@ export function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F7FC] text-[#242033] lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside className="border-b border-[#E5E0F0] bg-white px-5 py-5 lg:border-r lg:border-b-0 lg:px-6 lg:py-8">
+    <div className="admin min-h-screen lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <aside className="admin-side px-5 py-5 lg:border-r lg:border-b-0 lg:px-6 lg:py-8">
         <NavLink className="text-sm font-bold tracking-[0.14em] text-[#242033] uppercase" to="/">
-          Portfolio
+          Tshiamo studio
         </NavLink>
         <nav aria-label="Admin navigation" className="mt-5 flex gap-2 overflow-x-auto lg:mt-10 lg:flex-col">
           {links.map((link) => (
             <NavLink
-              className="min-w-max rounded-lg px-3 py-2 text-sm font-semibold text-[#69627B] aria-[current=page]:bg-[#EEE8FA] aria-[current=page]:text-[#66469F]"
+              className="admin-link min-w-max"
               {...(link.end ? { end: true } : {})}
               key={link.to}
               to={link.to}

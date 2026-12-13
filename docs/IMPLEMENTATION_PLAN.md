@@ -50,6 +50,12 @@ Work in order, one milestone at a time. Do not use real personal or portfolio cl
   - [x] Add visible focus styles, skip-link target focus support, active navigation state, and reduced-motion overrides.
 - 
 
+### Visual redesign (Soft Digital Futurism)
+
+- [x] Purple design tokens, editorial homepage with portrait, restyled Projects, Writing and 404, CSS motion with reduced-motion support.
+- [ ] Run tests, lint, type check and build; check layouts in a browser with real data.
+- [ ] About, Skills, Contact, project detail and article pages (not yet built).
+
 ## Phase 5: Admin and publishing
 
 - [ ] Add Supabase Auth login/logout, session handling, and protected admin routes.

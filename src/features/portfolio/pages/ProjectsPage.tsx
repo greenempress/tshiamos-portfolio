@@ -37,27 +37,27 @@ export function ProjectsPage() {
   }, [fetchProjects])
 
   return (
-    <section aria-labelledby="projects-heading" className="m-auto w-full max-w-2xl">
+    <section aria-labelledby="projects-heading" className="page">
       <PageMetadata
         title="Projects | Tshiamo's Portfolio"
         description="Explore published projects and selected work."
       />
-      <p className="mb-4 text-sm font-medium tracking-[0.18em] text-emerald-800 uppercase">
+      <p className="section-kicker">
         Selected work
       </p>
-      <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl" id="projects-heading">
+      <h1 className="page-title" id="projects-heading">
         Projects
       </h1>
 
       {state.status === 'loading' && (
-        <p className="mt-6 text-lg leading-8 text-stone-600" role="status">
+        <p className="page-note" role="status">
           Loading projects…
         </p>
       )}
 
       {state.status === 'error' && (
         <div className="mt-6 space-y-4" role="alert">
-          <p className="text-lg leading-8 text-stone-600">
+          <p className="page-note">
             Projects could not be loaded. Please try again.
           </p>
           <button className="text-link" onClick={retryLoadingProjects} type="button">
@@ -67,22 +67,27 @@ export function ProjectsPage() {
       )}
 
       {state.status === 'loaded' && state.projects.length === 0 && (
-        <p className="mt-6 text-lg leading-8 text-stone-600">
+        <p className="page-note">
           No published projects are available yet.
         </p>
       )}
 
       {state.status === 'loaded' && state.projects.length > 0 && (
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2">
+        <ul className="project-list">
           {state.projects.map((project) => (
             <li key={project.id}>
-              <article className="h-full rounded-2xl border border-stone-200 bg-white/70 p-6 shadow-sm">
-                <h2 className="text-xl font-semibold tracking-tight text-stone-900">
+              <article className="project-card reveal">
+                <div aria-hidden="true" className="project-card-visual">
+                  <span>{project.title.charAt(0)}</span>
+                </div>
+                <div className="project-card-body">
+                <h2 className="item-title">
                   {project.title}
                 </h2>
                 {project.summary && (
-                  <p className="mt-3 leading-7 text-stone-600">{project.summary}</p>
+                  <p className="mt-3 leading-7 text-muted">{project.summary}</p>
                 )}
+                </div>
               </article>
             </li>
           ))}
