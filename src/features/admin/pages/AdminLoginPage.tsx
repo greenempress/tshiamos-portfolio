@@ -15,12 +15,18 @@ export function AdminLoginPage() {
     if (session && isAdmin && !isAdminLoading) navigate(from, { replace: true })
   }, [from, isAdmin, isAdminLoading, navigate, session])
 
-  if (loading) return <main className="flex min-h-screen items-center justify-center">Loading…</main>
+  if (loading) {
+    return (
+      <main className="admin admin-access-page flex min-h-screen items-center justify-center">
+        <p role="status">Checking your session…</p>
+      </main>
+    )
+  }
   if (session && isAdmin && !isAdminLoading) return <Navigate replace to="/admin" />
   if (session && !isAdmin && !isAdminLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F8F7FC] px-6">
-        <div className="rounded-2xl border border-[#DDD8EA] bg-white p-8 text-center">
+      <main className="admin admin-access-page flex min-h-screen items-center justify-center px-6">
+        <div className="admin-access-card rounded-2xl border border-[#DDD8EA] bg-white p-8 text-center">
           <h1 className="text-2xl font-semibold">Administrator access required</h1>
           <p className="mt-3 text-[#69627B]">This account is not authorized for the admin area.</p>
         </div>
@@ -41,13 +47,16 @@ export function AdminLoginPage() {
   return (
     <main className="admin flex min-h-screen items-center justify-center px-6">
       <form
-        className="w-full max-w-md rounded-3xl border border-[#DDD8EA] bg-white p-7 shadow-[0_20px_60px_rgba(71,57,101,.08)] sm:p-9"
+        className="admin-login-card w-full max-w-md rounded-3xl border border-[#DDD8EA] bg-white p-7 shadow-[0_20px_60px_rgba(71,57,101,.08)] sm:p-9"
         onSubmit={(event) => void submit(event)}
       >
         <p className="section-kicker">Private area</p>
         <h1 className="mt-3 text-3xl font-semibold">Administrator login</h1>
         {error && (
-          <p className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+          <p
+            className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            role="alert"
+          >
             {error}
           </p>
         )}

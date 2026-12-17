@@ -1,6 +1,6 @@
 import { BrowserRouter, Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
-import { HomePage } from '../features/portfolio/pages/HomePage'
+import { CV_PDF_URL, HomePage } from '../features/portfolio/pages/HomePage'
 import { ProjectsPage } from '../features/portfolio/pages/ProjectsPage'
 import { WritingPage } from '../features/portfolio/pages/WritingPage'
 import { usePointerDepth } from './usePointerDepth'
@@ -15,11 +15,19 @@ import { SkillsAdminPage } from '../features/admin/pages/SkillsAdminPage'
 import { PostsAdminPage } from '../features/admin/pages/PostsAdminPage'
 
 function RouteFocusManager() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
   useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1))
+      if (target) {
+        target.scrollIntoView?.({ behavior: 'auto', block: 'start' })
+        return
+      }
+    }
+
     window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [pathname])
+  }, [pathname, hash])
 
   return null
 }
@@ -56,6 +64,29 @@ function SiteLayout() {
                 <NavLink className="nav-link" to="/writing">
                   Writing
                 </NavLink>
+              </li>
+              <li>
+                <Link className="nav-link" to="/#contact">
+                  Contact
+                </Link>
+              </li>
+              <li>
+                {CV_PDF_URL ? (
+                  <a className="nav-cv" download href={CV_PDF_URL}>
+                    CV
+                    <span aria-hidden="true">PDF</span>
+                  </a>
+                ) : (
+                  <span
+                    aria-disabled="true"
+                    aria-label="CV, coming soon"
+                    className="nav-cv"
+                    title="CV coming soon"
+                  >
+                    CV
+                    <span aria-hidden="true">Soon</span>
+                  </span>
+                )}
               </li>
             </ul>
           </nav>

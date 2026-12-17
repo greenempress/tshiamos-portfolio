@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { getPublishedPosts, type PortfolioPost } from '../api/posts'
 import { getPublishedProfile, type PortfolioProfile } from '../api/profile'
 import { getPublishedProjects, type PortfolioProject } from '../api/projects'
@@ -10,7 +10,35 @@ import { PageMetadata } from '../components/PageMetadata'
 
 type ContentState<T> = { status: 'loading' } | { status: 'error' } | { status: 'loaded'; data: T }
 
+export const CV_PDF_URL: string | null = null
+
+function EnvelopeIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M3 5h18v14H3z" />
+      <path d="m3 6 9 7 9-7" />
+    </svg>
+  )
+}
+
+function LinkedInIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M6.5 8.5V18M6.5 5.5v.01M10.5 18v-5.2c0-2.1 1.2-3.8 3.3-3.8 2 0 3.7 1.3 3.7 4V18M10.5 9.2V18" />
+    </svg>
+  )
+}
+
+function GitHubIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M9 19c-4.5 1.4-4.5-2.5-6.3-3m12.6 5v-3.4c0-1-.1-1.5-.4-2.1 2.5-.3 5.1-1.2 5.1-5.5 0-1.2-.4-2.2-1.1-3.1.1-.3.5-1.5-.1-3.1 0 0-.9-.3-3.2 1.2A11 11 0 0 0 12 4.7c-1.1 0-2.2.1-3.2.4-2.2-1.5-3.1-1.2-3.1-1.2-.6 1.6-.2 2.8-.1 3.1-.7.9-1.1 1.9-1.1 3.1 0 4.3 2.6 5.2 5.1 5.5-.3.6-.4 1.2-.4 2.1V21" />
+    </svg>
+  )
+}
+
 export function HomePage() {
+  const { hash } = useLocation()
   const [profile, setProfile] = useState<ContentState<PortfolioProfile | null>>({
     status: 'loading',
   })
@@ -64,10 +92,41 @@ export function HomePage() {
     }
   }, [])
 
+  const homepageContentLoading =
+    profile.status === 'loading' ||
+    projects.status === 'loading' ||
+    skills.status === 'loading' ||
+    posts.status === 'loading'
+
+  useEffect(() => {
+    if (hash !== '#contact' || homepageContentLoading) {
+      return
+    }
+
+    document.getElementById('contact')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }, [hash, homepageContentLoading])
+
   const loadedProfile = profile.status === 'loaded' ? profile.data : null
   const emailLink = loadedProfile?.public_contact_links.find((link) =>
     link.url.startsWith('mailto:'),
   )
+  const linkedInLink = loadedProfile?.public_contact_links.find(
+    (link) =>
+      link.url.startsWith('https://') &&
+      (/^https:\/\/(www\.)?linkedin\.com\//i.test(link.url) ||
+        /\blinked[\s-]?in\b/i.test(link.label)),
+  )
+  const gitHubLink = loadedProfile?.public_contact_links.find(
+    (link) =>
+      link.url.startsWith('https://') &&
+      (/^https:\/\/(www\.)?github\.com\//i.test(link.url) ||
+        /\bgit[\s-]?hub\b/i.test(link.label)),
+  )
+  const missingContactLinks = [
+    !emailLink && 'Email',
+    !linkedInLink && 'LinkedIn',
+    !gitHubLink && 'GitHub',
+  ].filter((label): label is string => Boolean(label))
 
   return (
     <div className="home-page">
@@ -78,7 +137,9 @@ export function HomePage() {
       <section aria-labelledby="welcome-heading" className="hero">
         <div className="hero-copy">
           {profile.status === 'loading' && <LoadingState label="Loading introduction…" />}
-          {profile.status === 'error' && <ErrorState label="The introduction could not be loaded." />}
+          {profile.status === 'error' && (
+            <ErrorState label="The introduction could not be loaded." />
+          )}
 
           {profile.status === 'loaded' && (
             <>
@@ -95,18 +156,26 @@ export function HomePage() {
 
           <div className="hero-actions">
             <Link className="primary-button" to="/projects">
-              Explore my projects
+              View My Work
             </Link>
-            {emailLink ? (
-              <a className="secondary-button" href={emailLink.url}>
-                Contact me
+            {CV_PDF_URL ? (
+              <a className="secondary-button" download href={CV_PDF_URL}>
+                Download CV
               </a>
             ) : (
-              loadedProfile && (
-                <a className="secondary-button" href="#contact">
-                  Contact me
-                </a>
-              )
+              <button
+                aria-disabled="true"
+                aria-label="Download CV, coming soon"
+                className="secondary-button cv-button"
+                disabled
+                title="CV coming soon"
+                type="button"
+              >
+                Download CV
+                <span aria-hidden="true" className="cv-status">
+                  Soon
+                </span>
+              </button>
             )}
           </div>
         </div>
@@ -140,40 +209,40 @@ export function HomePage() {
       </section>
 
       <div aria-hidden="true" className="ribbon">
-        <div>
-          {[0, 1].map((copy) => (
-            <p key={copy}>Create ✦ Explore ✦ Build ✦ Learn ✦ Imagine ✦&nbsp;</p>
+        <div className="ribbon-track">
+          {[0, 1].map((group) => (
+            <div className="ribbon-group" key={group}>
+              {[0, 1, 2, 3].map((copy) => (
+                <p className="ribbon-copy" key={copy}>
+                  Create ✦ Explore ✦ Build ✦ Learn ✦ Imagine ✦&nbsp;
+                </p>
+              ))}
+            </div>
           ))}
         </div>
       </div>
 
-      {projects.status === 'loading' && (
-        <section className="page-section" aria-label="Selected projects">
-          <LoadingState label="Loading selected projects…" />
-        </section>
-      )}
-      {projects.status === 'error' && (
-        <section className="page-section" aria-label="Selected projects">
-          <ErrorState label="Selected projects could not be loaded." />
-        </section>
-      )}
-      {projects.status === 'loaded' && projects.data.length > 0 && (
-        <section className="page-section" aria-labelledby="selected-projects-heading">
-          <div className="section-heading-row">
-            <div>
-              <p className="section-kicker">Selected work</p>
-              <h2
-                className="section-title"
-                id="selected-projects-heading"
-              >
-                Projects with purpose
-              </h2>
-            </div>
-            <Link className="text-link" to="/projects">
-              View all projects
-            </Link>
+      <section className="page-section" aria-labelledby="selected-projects-heading">
+        <div className="section-heading-row">
+          <div>
+            <p className="section-kicker">Selected work</p>
+            <h2 className="section-title" id="selected-projects-heading">
+              Projects with purpose
+            </h2>
           </div>
+          <Link className="text-link" to="/projects">
+            View all projects
+          </Link>
+        </div>
 
+        {projects.status === 'loading' && <LoadingState label="Loading selected projects…" />}
+        {projects.status === 'error' && (
+          <ErrorState label="Selected projects could not be loaded." />
+        )}
+        {projects.status === 'loaded' && projects.data.length === 0 && (
+          <p className="page-note">No published projects are available yet.</p>
+        )}
+        {projects.status === 'loaded' && projects.data.length > 0 && (
           <ul className="project-list">
             {projects.data.slice(0, 3).map((project, index) => (
               <li key={project.id}>
@@ -191,25 +260,20 @@ export function HomePage() {
               </li>
             ))}
           </ul>
-        </section>
-      )}
+        )}
+      </section>
 
       {loadedProfile && (
         <section className="page-section about-band" id="about" aria-labelledby="about-heading">
           <div className="grid gap-8 lg:grid-cols-[.7fr_1.3fr]">
             <div>
               <p className="section-kicker">About</p>
-              <h2
-                className="section-title"
-                id="about-heading"
-              >
+              <h2 className="section-title" id="about-heading">
                 A little context
               </h2>
             </div>
             {loadedProfile.biography ? (
-              <p className="about-text">
-                {loadedProfile.biography}
-              </p>
+              <p className="about-text">{loadedProfile.biography}</p>
             ) : (
               <p className="text-muted">No biography is published yet.</p>
             )}
@@ -230,10 +294,7 @@ export function HomePage() {
       {skills.status === 'loaded' && skills.data.length > 0 && (
         <section className="page-section" aria-labelledby="skills-heading">
           <p className="section-kicker">Technical skills</p>
-          <h2
-            className="section-title"
-            id="skills-heading"
-          >
+          <h2 className="section-title" id="skills-heading">
             Tools and strengths
           </h2>
           <ul className="skill-cloud">
@@ -261,10 +322,7 @@ export function HomePage() {
           <div className="section-heading-row">
             <div>
               <p className="section-kicker">Latest writing</p>
-              <h2
-                className="section-title"
-                id="writing-heading"
-              >
+              <h2 className="section-title" id="writing-heading">
                 From the notebook
               </h2>
             </div>
@@ -287,34 +345,81 @@ export function HomePage() {
         </section>
       )}
 
-      {loadedProfile && (
-        <section className="page-section" id="contact" aria-labelledby="contact-heading">
-          <div className="contact-panel">
-            <p className="section-kicker">Contact</p>
-            <h2
-              className="section-title"
-              id="contact-heading"
-            >
-              Let’s start a conversation.
-            </h2>
-            {loadedProfile.public_contact_links.length > 0 && (
-              <div className="mt-7 flex flex-wrap gap-3">
-                {loadedProfile.public_contact_links.map((link) => (
+      <section className="page-section" id="contact" aria-labelledby="contact-heading">
+        <div className="contact-panel">
+          <p className="section-kicker">Contact</p>
+          <h2 className="section-title" id="contact-heading">
+            Let’s start a conversation.
+          </h2>
+          {profile.status === 'loading' && <LoadingState label="Loading contact links…" />}
+          {profile.status === 'error' && <ErrorState label="Contact links could not be loaded." />}
+          {profile.status === 'loaded' && !loadedProfile && (
+            <p className="contact-missing" role="status">
+              Contact links have not been published yet.
+            </p>
+          )}
+          {loadedProfile && (
+            <>
+              <div className="contact-cards">
+                {emailLink && (
                   <a
-                    className="secondary-button"
-                    href={link.url}
-                    key={`${link.label}-${link.url}`}
-                    rel={link.url.startsWith('https://') ? 'noopener noreferrer' : undefined}
-                    target={link.url.startsWith('https://') ? '_blank' : undefined}
+                    aria-label={`Email: ${emailLink.label}`}
+                    className="contact-card"
+                    href={emailLink.url}
                   >
-                    {link.label}
+                    <span className="contact-card-icon">
+                      <EnvelopeIcon />
+                    </span>
+                    <span>
+                      <strong>Email</strong>
+                      <small>Get in touch</small>
+                    </span>
                   </a>
-                ))}
+                )}
+                {linkedInLink && (
+                  <a
+                    aria-label={`LinkedIn: ${linkedInLink.label}`}
+                    className="contact-card"
+                    href={linkedInLink.url}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    <span className="contact-card-icon">
+                      <LinkedInIcon />
+                    </span>
+                    <span>
+                      <strong>LinkedIn</strong>
+                      <small>Connect professionally</small>
+                    </span>
+                  </a>
+                )}
+                {gitHubLink && (
+                  <a
+                    aria-label={`GitHub: ${gitHubLink.label}`}
+                    className="contact-card"
+                    href={gitHubLink.url}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    <span className="contact-card-icon">
+                      <GitHubIcon />
+                    </span>
+                    <span>
+                      <strong>GitHub</strong>
+                      <small>Explore my work</small>
+                    </span>
+                  </a>
+                )}
               </div>
-            )}
-          </div>
-        </section>
-      )}
+              {missingContactLinks.length > 0 && (
+                <p className="contact-missing" role="status">
+                  Links not configured in the published profile: {missingContactLinks.join(', ')}.
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      </section>
     </div>
   )
 }

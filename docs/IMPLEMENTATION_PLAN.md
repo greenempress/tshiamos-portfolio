@@ -53,6 +53,7 @@ Work in order, one milestone at a time. Do not use real personal or portfolio cl
 ### Visual redesign (Soft Digital Futurism)
 
 - [x] Purple design tokens, editorial homepage with portrait, restyled Projects, Writing and 404, CSS motion with reduced-motion support.
+- [x] Add public Contact navigation, CV coming-soon states, responsive Supabase contact cards, and a seamless homepage marquee.
 - [ ] Run tests, lint, type check and build; check layouts in a browser with real data.
 - [ ] About, Skills, Contact, project detail and article pages (not yet built).
 

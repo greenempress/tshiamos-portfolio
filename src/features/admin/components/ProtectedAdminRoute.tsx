@@ -7,7 +7,7 @@ export function ProtectedAdminRoute() {
 
   if (loading || isAdminLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F8F7FC]">
+      <main className="admin admin-access-page flex min-h-screen items-center justify-center">
         <p className="text-[#69627B]" role="status">
           Checking administrator access…
         </p>
@@ -21,8 +21,8 @@ export function ProtectedAdminRoute() {
 
   if (!isAdmin) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F8F7FC] px-6">
-        <div className="max-w-lg rounded-2xl border border-[#DDD8EA] bg-white p-8 text-center">
+      <main className="admin admin-access-page flex min-h-screen items-center justify-center px-6">
+        <div className="admin-access-card max-w-lg rounded-2xl border border-[#DDD8EA] bg-white p-8 text-center">
           <h1 className="text-2xl font-semibold text-[#242033]">Administrator access required</h1>
           <p className="mt-3 text-[#69627B]">
             This account is signed in but is not authorized to manage the portfolio.
