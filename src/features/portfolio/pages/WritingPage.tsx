@@ -32,14 +32,14 @@ export function WritingPage() {
   }, [fetchPosts])
 
   return (
-    <section aria-labelledby="writing-heading" className="mx-auto w-full max-w-4xl">
+    <section aria-labelledby="writing-heading" className="page">
       <PageMetadata
         title="Writing | Tshiamo's Portfolio"
         description="Read published notes, observations and writing."
       />
       <p className="section-kicker">Writing</p>
       <h1
-        className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-[#242033] sm:text-6xl"
+        className="page-title"
         id="writing-heading"
       >
         Notes and observations
@@ -56,20 +56,20 @@ export function WritingPage() {
         </div>
       )}
       {state.status === 'loaded' && state.posts.length === 0 && (
-        <p className="mt-10 text-lg leading-8 text-[#69627B]">
+        <p className="mt-10 text-lg leading-8 text-muted">
           No published writing is available yet.
         </p>
       )}
       {state.status === 'loaded' && state.posts.length > 0 && (
-        <ul className="mt-10 divide-y divide-[#DDD8EA] border-y border-[#DDD8EA]">
+        <ul className="post-list">
           {state.posts.map((post) => (
-            <li key={post.id} className="py-8">
-              <article>
-                <h2 className="text-2xl font-semibold tracking-tight text-[#242033]">
+            <li key={post.id}>
+              <article className="reveal">
+                <h2 className="item-title">
                   {post.title}
                 </h2>
                 {post.excerpt && (
-                  <p className="mt-3 max-w-2xl leading-7 text-[#69627B]">{post.excerpt}</p>
+                  <p className="mt-3 max-w-2xl leading-7 text-muted">{post.excerpt}</p>
                 )}
               </article>
             </li>

@@ -1,50 +1,98 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 
 const links = [
   { to: '/admin', label: 'Overview', end: true },
-  { to: '/admin/profile', label: 'Profile' },
-  { to: '/admin/projects', label: 'Projects' },
-  { to: '/admin/skills', label: 'Skills' },
+  { to: '/admin/profile', label: 'Profile & contact' },
+  { to: '/admin/projects', label: 'Projects & media' },
+  { to: '/admin/skills', label: 'Skills & technologies' },
   { to: '/admin/posts', label: 'Blog posts' },
 ]
 
 export function AdminLayout() {
-  const { signOut } = useAuth()
+  const { signOut, error: authError } = useAuth()
   const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
 
   const logout = async () => {
+    setLogoutError('')
     try {
       await signOut()
       navigate('/admin/login', { replace: true })
-    } catch {
-      // The auth context exposes the provider error; retain the admin layout.
+    } catch (caught: unknown) {
+      setLogoutError(
+        caught instanceof Error ? caught.message : 'Unable to log out. Please try again.',
+      )
     }
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F7FC] text-[#242033] lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside className="border-b border-[#E5E0F0] bg-white px-5 py-5 lg:border-r lg:border-b-0 lg:px-6 lg:py-8">
-        <NavLink className="text-sm font-bold tracking-[0.14em] text-[#242033] uppercase" to="/">
-          Portfolio
-        </NavLink>
-        <nav aria-label="Admin navigation" className="mt-5 flex gap-2 overflow-x-auto lg:mt-10 lg:flex-col">
+    <div className="admin admin-shell">
+      <aside className="admin-side">
+        <div className="admin-side-header">
+          <Link aria-label="Portfolio admin overview" className="admin-brand" to="/admin">
+            <span aria-hidden="true" className="admin-brand-mark">
+              T
+            </span>
+            <span>
+              <strong>Tshiamo</strong>
+              <small>Portfolio studio</small>
+            </span>
+          </Link>
+          <button
+            aria-controls="admin-navigation"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? 'Close admin navigation' : 'Open admin navigation'}
+            className="admin-menu-toggle"
+            onClick={() => setMenuOpen((open) => !open)}
+            type="button"
+          >
+            <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
+          </button>
+        </div>
+
+        <nav
+          aria-label="Admin navigation"
+          className={`admin-nav${menuOpen ? ' is-open' : ''}`}
+          id="admin-navigation"
+        >
+          <p className="admin-nav-label">Workspace</p>
           {links.map((link) => (
             <NavLink
-              className="min-w-max rounded-lg px-3 py-2 text-sm font-semibold text-[#69627B] aria-[current=page]:bg-[#EEE8FA] aria-[current=page]:text-[#66469F]"
+              className="admin-link"
               {...(link.end ? { end: true } : {})}
               key={link.to}
+              onClick={() => setMenuOpen(false)}
               to={link.to}
             >
+              <span aria-hidden="true" className="admin-link-indicator" />
               {link.label}
             </NavLink>
           ))}
         </nav>
-        <button className="secondary-button mt-6 w-full" onClick={() => void logout()} type="button">
-          Log out
-        </button>
+
+        <div className="admin-side-footer">
+          <Link className="admin-public-link" to="/">
+            View public portfolio <span aria-hidden="true">↗</span>
+          </Link>
+          <button
+            className="secondary-button admin-logout"
+            onClick={() => void logout()}
+            type="button"
+          >
+            Log out
+          </button>
+        </div>
       </aside>
-      <main className="min-w-0 px-5 py-8 sm:px-8 lg:px-10" id="admin-content">
+
+      <main className="admin-main" id="admin-content">
+        {(logoutError || authError) && (
+          <p className="admin-alert admin-alert-error" role="alert">
+            {logoutError || authError}
+          </p>
+        )}
         <Outlet />
       </main>
     </div>

@@ -5,7 +5,7 @@ export function ProfilePage() {
   const [displayName, setDisplayName] = useState('')
   const [headline, setHeadline] = useState('')
   const [biography, setBiography] = useState('')
-  const [linksJson, setLinksJson] = useState('[]')
+  const [links, setLinks] = useState<{ label: string; url: string }[]>([])
   const [status, setStatus] = useState<'draft' | 'published'>('draft')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -21,7 +21,7 @@ export function ProfilePage() {
           setDisplayName(data.display_name)
           setHeadline(data.headline ?? '')
           setBiography(data.biography ?? '')
-          setLinksJson(JSON.stringify(data.public_contact_links, null, 2))
+          setLinks(data.public_contact_links as { label: string; url: string }[])
           setStatus(data.status as 'draft' | 'published')
         }
       })
@@ -36,17 +36,18 @@ export function ProfilePage() {
     setError('')
     setMessage('')
     try {
-      let links: unknown
-      try { links = JSON.parse(linksJson) } catch { throw validationError('Contact links must be valid JSON.') }
-      if (!Array.isArray(links) || links.some((link) => !link || typeof link !== 'object')) {
-        throw validationError('Contact links must be a JSON array.')
+      const filled = links
+        .map((link) => ({ label: link.label.trim(), url: link.url.trim() }))
+        .filter((link) => link.label || link.url)
+      if (filled.some((link) => !link.label || !/^(https:\/\/|mailto:)/i.test(link.url))) {
+        throw validationError('Each link needs a label and an address starting with https:// or mailto:.')
       }
       await saveProfile({
         id: 1,
         display_name: displayName,
         headline: headline || null,
         biography: biography || null,
-        public_contact_links: links as Profile['public_contact_links'],
+        public_contact_links: filled as Profile['public_contact_links'],
         status,
       })
       setMessage('Profile saved successfully.')
@@ -81,9 +82,17 @@ export function ProfilePage() {
             <option value="published">Published</option>
           </select>
         </label>
-        <label className="block text-sm font-semibold">Contact links JSON
-          <textarea className="mt-2 min-h-40 w-full rounded-xl border border-[#CBC2DF] px-4 py-3 font-mono text-sm" value={linksJson} onChange={(event) => setLinksJson(event.target.value)} />
-        </label>
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-semibold">Contact links</legend>
+          {links.map((link, index) => (
+            <div className="flex flex-wrap gap-3" key={index}>
+              <input aria-label={`Link ${index + 1} label`} className="min-h-12 flex-1 px-4" placeholder="GitHub" value={link.label} onChange={(event) => setLinks(links.map((item, i) => (i === index ? { ...item, label: event.target.value } : item)))} />
+              <input aria-label={`Link ${index + 1} address`} className="min-h-12 flex-[3] px-4" placeholder="https://… or mailto:…" value={link.url} onChange={(event) => setLinks(links.map((item, i) => (i === index ? { ...item, url: event.target.value } : item)))} />
+              <button className="secondary-button" onClick={() => setLinks(links.filter((_, i) => i !== index))} type="button">Remove</button>
+            </div>
+          ))}
+          <button className="secondary-button" onClick={() => setLinks([...links, { label: '', url: '' }])} type="button">Add a link</button>
+        </fieldset>
         <button className="primary-button" disabled={saving} type="submit">{saving ? 'Saving…' : 'Save profile'}</button>
       </form>
     </div>

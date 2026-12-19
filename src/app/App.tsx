@@ -1,8 +1,9 @@
 import { BrowserRouter, Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
-import { HomePage } from '../features/portfolio/pages/HomePage'
+import { CV_PDF_URL, HomePage } from '../features/portfolio/pages/HomePage'
 import { ProjectsPage } from '../features/portfolio/pages/ProjectsPage'
 import { WritingPage } from '../features/portfolio/pages/WritingPage'
+import { usePointerDepth } from './usePointerDepth'
 import { PageMetadata } from '../features/portfolio/components/PageMetadata'
 import { AdminLoginPage } from '../features/admin/pages/AdminLoginPage'
 import { ProtectedAdminRoute } from '../features/admin/components/ProtectedAdminRoute'
@@ -14,32 +15,41 @@ import { SkillsAdminPage } from '../features/admin/pages/SkillsAdminPage'
 import { PostsAdminPage } from '../features/admin/pages/PostsAdminPage'
 
 function RouteFocusManager() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
   useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1))
+      if (target) {
+        target.scrollIntoView?.({ behavior: 'auto', block: 'start' })
+        return
+      }
+    }
+
     window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [pathname])
+  }, [pathname, hash])
 
   return null
 }
 
 function SiteLayout() {
+  const { pathname } = useLocation()
+  usePointerDepth()
+
   return (
-    <div className="min-h-screen bg-[#F8F7FC] text-[#242033]">
+    <div className="site">
+      <div aria-hidden="true" className="scroll-progress" />
+      <div aria-hidden="true" className="ambient" />
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      <header className="border-b border-[#E5E0F0] bg-[#F8F7FC]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5 sm:px-10">
-          <Link
-            aria-label="Portfolio home"
-            className="text-sm font-semibold tracking-[0.16em] text-[#242033] uppercase"
-            to="/"
-          >
-            Portfolio
+      <header className="site-header">
+        <div className="site-width site-header-inner">
+          <Link aria-label="Portfolio home" className="wordmark" to="/">
+            Tshiamo<span aria-hidden="true">.</span>
           </Link>
           <nav aria-label="Main navigation">
-            <ul className="flex items-center gap-3 text-sm text-[#69627B] sm:gap-6">
+            <ul className="nav-list">
               <li>
                 <NavLink className="nav-link" to="/">
                   Home
@@ -55,21 +65,42 @@ function SiteLayout() {
                   Writing
                 </NavLink>
               </li>
+              <li>
+                <Link className="nav-link" to="/#contact">
+                  Contact
+                </Link>
+              </li>
+              <li>
+                {CV_PDF_URL ? (
+                  <a className="nav-cv" download href={CV_PDF_URL}>
+                    CV
+                    <span aria-hidden="true">PDF</span>
+                  </a>
+                ) : (
+                  <span
+                    aria-disabled="true"
+                    aria-label="CV, coming soon"
+                    className="nav-cv"
+                    title="CV coming soon"
+                  >
+                    CV
+                    <span aria-hidden="true">Soon</span>
+                  </span>
+                )}
+              </li>
             </ul>
           </nav>
         </div>
       </header>
-      <main
-        className="mx-auto min-h-[calc(100vh-9rem)] max-w-7xl px-6 sm:px-10"
-        id="main-content"
-        tabIndex={-1}
-      >
-        <Outlet />
+      <main className="site-width site-main" id="main-content" tabIndex={-1}>
+        <div className="route" key={pathname}>
+          <Outlet />
+        </div>
       </main>
-      <footer className="border-t border-[#E5E0F0] px-6 py-8 sm:px-10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 text-sm text-[#69627B] sm:flex-row sm:items-center sm:justify-between">
-          <p>Portfolio</p>
-          <p>Built with care for clarity and accessibility.</p>
+      <footer className="site-footer">
+        <div className="site-width">
+          <p className="footer-name">Tshiamo Tshephe</p>
+          <p>Made with curiosity.</p>
         </div>
       </footer>
     </div>
@@ -78,16 +109,16 @@ function SiteLayout() {
 
 function NotFoundPage() {
   return (
-    <section aria-labelledby="not-found-heading" className="m-auto w-full max-w-2xl">
+    <section aria-labelledby="not-found-heading" className="page">
       <PageMetadata
         title="Page not found | Tshiamo's Portfolio"
         description="The requested portfolio page could not be found."
       />
-      <p className="mb-4 text-sm font-medium tracking-[0.18em] text-[#7656B5] uppercase">404</p>
-      <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl" id="not-found-heading">
+      <p className="section-kicker">404</p>
+      <h1 className="page-title" id="not-found-heading">
         Page not found
       </h1>
-      <p className="mt-6 text-lg leading-8 text-stone-600">
+      <p className="page-note">
         This page does not exist. Return to the{' '}
         <Link className="text-link" to="/">
           home page

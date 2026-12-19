@@ -4,7 +4,7 @@ type LoadingStateProps = {
 
 export function LoadingState({ label }: LoadingStateProps) {
   return (
-    <p className="text-base text-[#69627B]" role="status">
+    <p className="text-base text-muted" role="status">
       {label}
     </p>
   )

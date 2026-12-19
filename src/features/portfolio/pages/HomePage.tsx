@@ -1,15 +1,44 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { getPublishedPosts, type PortfolioPost } from '../api/posts'
 import { getPublishedProfile, type PortfolioProfile } from '../api/profile'
 import { getPublishedProjects, type PortfolioProject } from '../api/projects'
 import { getPublishedSkills, type PortfolioSkill } from '../api/skills'
+import { AnimatedName } from '../components/AnimatedName'
 import { ErrorState, LoadingState } from '../components/ContentState'
 import { PageMetadata } from '../components/PageMetadata'
 
 type ContentState<T> = { status: 'loading' } | { status: 'error' } | { status: 'loaded'; data: T }
 
+export const CV_PDF_URL: string | null = null
+
+function EnvelopeIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M3 5h18v14H3z" />
+      <path d="m3 6 9 7 9-7" />
+    </svg>
+  )
+}
+
+function LinkedInIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M6.5 8.5V18M6.5 5.5v.01M10.5 18v-5.2c0-2.1 1.2-3.8 3.3-3.8 2 0 3.7 1.3 3.7 4V18M10.5 9.2V18" />
+    </svg>
+  )
+}
+
+function GitHubIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M9 19c-4.5 1.4-4.5-2.5-6.3-3m12.6 5v-3.4c0-1-.1-1.5-.4-2.1 2.5-.3 5.1-1.2 5.1-5.5 0-1.2-.4-2.2-1.1-3.1.1-.3.5-1.5-.1-3.1 0 0-.9-.3-3.2 1.2A11 11 0 0 0 12 4.7c-1.1 0-2.2.1-3.2.4-2.2-1.5-3.1-1.2-3.1-1.2-.6 1.6-.2 2.8-.1 3.1-.7.9-1.1 1.9-1.1 3.1 0 4.3 2.6 5.2 5.1 5.5-.3.6-.4 1.2-.4 2.1V21" />
+    </svg>
+  )
+}
+
 export function HomePage() {
+  const { hash } = useLocation()
   const [profile, setProfile] = useState<ContentState<PortfolioProfile | null>>({
     status: 'loading',
   })
@@ -63,10 +92,41 @@ export function HomePage() {
     }
   }, [])
 
+  const homepageContentLoading =
+    profile.status === 'loading' ||
+    projects.status === 'loading' ||
+    skills.status === 'loading' ||
+    posts.status === 'loading'
+
+  useEffect(() => {
+    if (hash !== '#contact' || homepageContentLoading) {
+      return
+    }
+
+    document.getElementById('contact')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }, [hash, homepageContentLoading])
+
   const loadedProfile = profile.status === 'loaded' ? profile.data : null
   const emailLink = loadedProfile?.public_contact_links.find((link) =>
     link.url.startsWith('mailto:'),
   )
+  const linkedInLink = loadedProfile?.public_contact_links.find(
+    (link) =>
+      link.url.startsWith('https://') &&
+      (/^https:\/\/(www\.)?linkedin\.com\//i.test(link.url) ||
+        /\blinked[\s-]?in\b/i.test(link.label)),
+  )
+  const gitHubLink = loadedProfile?.public_contact_links.find(
+    (link) =>
+      link.url.startsWith('https://') &&
+      (/^https:\/\/(www\.)?github\.com\//i.test(link.url) ||
+        /\bgit[\s-]?hub\b/i.test(link.label)),
+  )
+  const missingContactLinks = [
+    !emailLink && 'Email',
+    !linkedInLink && 'LinkedIn',
+    !gitHubLink && 'GitHub',
+  ].filter((label): label is string => Boolean(label))
 
   return (
     <div className="home-page">
@@ -74,142 +134,148 @@ export function HomePage() {
         title="Tshiamo's Portfolio"
         description="Explore portfolio projects, technical skills, writing and contact information."
       />
-      <section
-        aria-labelledby="welcome-heading"
-        className="relative isolate min-h-[32rem] overflow-hidden border-b border-[#E5E0F0] py-16 sm:min-h-[38rem] sm:py-20 lg:flex lg:items-center"
-      >
-        <div
-          aria-hidden="true"
-          className="absolute -top-24 right-[-8rem] h-80 w-80 rounded-full bg-[#D8CCF1]/60 blur-3xl"
-        />
-        <div className="relative grid w-full items-center gap-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(18rem,.75fr)]">
-          <div>
-            {profile.status === 'loading' && <LoadingState label="Loading introduction…" />}
-            {profile.status === 'error' && (
-              <ErrorState label="The introduction could not be loaded." />
-            )}
+      <section aria-labelledby="welcome-heading" className="hero">
+        <div className="hero-copy">
+          {profile.status === 'loading' && <LoadingState label="Loading introduction…" />}
+          {profile.status === 'error' && (
+            <ErrorState label="The introduction could not be loaded." />
+          )}
 
-            {loadedProfile && (
-              <>
-                <p className="section-kicker">Hello, I’m</p>
-                <h1
-                  className="mt-5 max-w-3xl text-5xl leading-[0.98] font-semibold tracking-[-0.055em] text-[#242033] sm:text-7xl lg:text-[5.5rem]"
-                  id="welcome-heading"
-                >
-                  {loadedProfile.display_name}
-                </h1>
-                {loadedProfile.headline && (
-                  <p className="mt-6 max-w-2xl text-xl leading-8 font-medium text-[#7656B5] sm:text-2xl">
-                    {loadedProfile.headline}
-                  </p>
-                )}
-              </>
-            )}
-
-            {!loadedProfile && profile.status === 'loaded' && (
-              <h1
-                className="max-w-3xl text-5xl leading-[0.98] font-semibold tracking-[-0.055em] text-[#242033] sm:text-7xl"
-                id="welcome-heading"
-              >
-                A portfolio, ready for its story.
-              </h1>
-            )}
-
-            {loadedProfile?.biography && (
-              <p className="mt-7 max-w-xl text-lg leading-8 text-[#69627B]">
-                {loadedProfile.biography}
+          {profile.status === 'loaded' && (
+            <>
+              <p className="hero-hello">Hello, I’m</p>
+              <AnimatedName
+                text={loadedProfile?.display_name ?? 'A portfolio, ready for its story.'}
+              />
+              <p className="hero-statement">
+                <span>Curious by nature,</span> <em>creative in code.</em>
               </p>
+              {loadedProfile?.headline && <p className="hero-intro">{loadedProfile.headline}</p>}
+            </>
+          )}
+
+          <div className="hero-actions">
+            <Link className="primary-button" to="/projects">
+              View My Work
+            </Link>
+            {CV_PDF_URL ? (
+              <a className="secondary-button" download href={CV_PDF_URL}>
+                Download CV
+              </a>
+            ) : (
+              <button
+                aria-disabled="true"
+                aria-label="Download CV, coming soon"
+                className="secondary-button cv-button"
+                disabled
+                title="CV coming soon"
+                type="button"
+              >
+                Download CV
+                <span aria-hidden="true" className="cv-status">
+                  Soon
+                </span>
+              </button>
             )}
-
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link className="primary-button" to="/projects">
-                View projects
-              </Link>
-              {emailLink ? (
-                <a className="secondary-button" href={emailLink.url}>
-                  Contact me
-                </a>
-              ) : (
-                <a className="secondary-button" href="#about">
-                  About me
-                </a>
-              )}
-            </div>
-          </div>
-
-          <div aria-hidden="true" className="relative hidden min-h-96 lg:block">
-            <div className="absolute top-8 right-8 h-72 w-72 rounded-[3rem] border border-white/70 bg-gradient-to-br from-[#EEE8FA] to-[#CFC1EC] shadow-[0_24px_70px_rgba(118,86,181,.18)] rotate-3" />
-            <div className="absolute right-44 bottom-2 h-36 w-36 rounded-[2rem] border border-[#E4DDF2] bg-white/75 backdrop-blur-md shadow-lg -rotate-6" />
-            <div className="absolute top-0 right-0 h-20 w-20 rounded-full border border-[#C7B7E6] bg-white/70" />
           </div>
         </div>
+
+        <figure className="hero-portrait">
+          <div className="portal">
+            <div aria-hidden="true" className="portal-aura" />
+            <div className="portal-window">
+              <img
+                alt="Portrait of Tshiamo Tshephe"
+                height="934"
+                src="/portrait.webp"
+                width="828"
+              />
+            </div>
+            <div aria-hidden="true" className="orbit orbit-one">
+              <i />
+            </div>
+            <div aria-hidden="true" className="orbit orbit-two">
+              <i />
+            </div>
+            <span aria-hidden="true" className="chip chip-one">
+              {'</>'} code
+            </span>
+            <span aria-hidden="true" className="chip chip-two">
+              ✦ curiosity
+            </span>
+          </div>
+          <figcaption>Software, curiosity and a little wandering between disciplines.</figcaption>
+        </figure>
       </section>
 
-      {projects.status === 'loading' && (
-        <section className="page-section" aria-label="Selected projects">
-          <LoadingState label="Loading selected projects…" />
-        </section>
-      )}
-      {projects.status === 'error' && (
-        <section className="page-section" aria-label="Selected projects">
-          <ErrorState label="Selected projects could not be loaded." />
-        </section>
-      )}
-      {projects.status === 'loaded' && projects.data.length > 0 && (
-        <section className="page-section" aria-labelledby="selected-projects-heading">
-          <div className="section-heading-row">
-            <div>
-              <p className="section-kicker">Selected work</p>
-              <h2
-                className="mt-3 text-3xl font-semibold tracking-tight text-[#242033] sm:text-4xl"
-                id="selected-projects-heading"
-              >
-                Projects with purpose
-              </h2>
+      <div aria-hidden="true" className="ribbon">
+        <div className="ribbon-track">
+          {[0, 1].map((group) => (
+            <div className="ribbon-group" key={group}>
+              {[0, 1, 2, 3].map((copy) => (
+                <p className="ribbon-copy" key={copy}>
+                  Create ✦ Explore ✦ Build ✦ Learn ✦ Imagine ✦&nbsp;
+                </p>
+              ))}
             </div>
-            <Link className="text-link" to="/projects">
-              View all projects
-            </Link>
-          </div>
+          ))}
+        </div>
+      </div>
 
-          <ul className="mt-8 grid gap-5 lg:grid-cols-3">
+      <section className="page-section" aria-labelledby="selected-projects-heading">
+        <div className="section-heading-row">
+          <div>
+            <p className="section-kicker">Selected work</p>
+            <h2 className="section-title" id="selected-projects-heading">
+              Projects with purpose
+            </h2>
+          </div>
+          <Link className="text-link" to="/projects">
+            View all projects
+          </Link>
+        </div>
+
+        {projects.status === 'loading' && <LoadingState label="Loading selected projects…" />}
+        {projects.status === 'error' && (
+          <ErrorState label="Selected projects could not be loaded." />
+        )}
+        {projects.status === 'loaded' && projects.data.length === 0 && (
+          <p className="page-note">No published projects are available yet.</p>
+        )}
+        {projects.status === 'loaded' && projects.data.length > 0 && (
+          <ul className="project-list">
             {projects.data.slice(0, 3).map((project, index) => (
               <li key={project.id}>
-                <article className="project-card">
+                <article className="project-card reveal">
                   <div aria-hidden="true" className="project-card-visual" data-index={index}>
                     <span>{String(index + 1).padStart(2, '0')}</span>
                   </div>
-                  <div className="p-6">
-                    <h3 className="text-xl font-semibold text-[#242033]">{project.title}</h3>
+                  <div className="project-card-body">
+                    <h3 className="item-title">{project.title}</h3>
                     {project.summary && (
-                      <p className="mt-3 leading-7 text-[#69627B]">{project.summary}</p>
+                      <p className="mt-3 leading-7 text-muted">{project.summary}</p>
                     )}
                   </div>
                 </article>
               </li>
             ))}
           </ul>
-        </section>
-      )}
+        )}
+      </section>
 
       {loadedProfile && (
-        <section className="page-section" id="about" aria-labelledby="about-heading">
+        <section className="page-section about-band" id="about" aria-labelledby="about-heading">
           <div className="grid gap-8 lg:grid-cols-[.7fr_1.3fr]">
             <div>
               <p className="section-kicker">About</p>
-              <h2
-                className="mt-3 text-3xl font-semibold tracking-tight text-[#242033] sm:text-4xl"
-                id="about-heading"
-              >
+              <h2 className="section-title" id="about-heading">
                 A little context
               </h2>
             </div>
             {loadedProfile.biography ? (
-              <p className="max-w-2xl text-xl leading-9 text-[#69627B]">
-                {loadedProfile.biography}
-              </p>
+              <p className="about-text">{loadedProfile.biography}</p>
             ) : (
-              <p className="text-[#69627B]">No biography is published yet.</p>
+              <p className="text-muted">No biography is published yet.</p>
             )}
           </div>
         </section>
@@ -228,18 +294,12 @@ export function HomePage() {
       {skills.status === 'loaded' && skills.data.length > 0 && (
         <section className="page-section" aria-labelledby="skills-heading">
           <p className="section-kicker">Technical skills</p>
-          <h2
-            className="mt-3 text-3xl font-semibold tracking-tight text-[#242033] sm:text-4xl"
-            id="skills-heading"
-          >
+          <h2 className="section-title" id="skills-heading">
             Tools and strengths
           </h2>
-          <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className="skill-cloud">
             {skills.data.map((skill) => (
-              <li
-                className="rounded-2xl border border-[#DDD8EA] bg-white px-5 py-5 text-sm font-semibold text-[#4D465F]"
-                key={skill.id}
-              >
+              <li className="reveal" key={skill.id}>
                 {skill.name}
               </li>
             ))}
@@ -262,10 +322,7 @@ export function HomePage() {
           <div className="section-heading-row">
             <div>
               <p className="section-kicker">Latest writing</p>
-              <h2
-                className="mt-3 text-3xl font-semibold tracking-tight text-[#242033] sm:text-4xl"
-                id="writing-heading"
-              >
+              <h2 className="section-title" id="writing-heading">
                 From the notebook
               </h2>
             </div>
@@ -273,13 +330,13 @@ export function HomePage() {
               View all writing
             </Link>
           </div>
-          <ul className="mt-8 divide-y divide-[#DDD8EA] border-y border-[#DDD8EA]">
+          <ul className="post-list">
             {posts.data.map((post) => (
-              <li key={post.id} className="py-7">
-                <article>
-                  <h3 className="text-xl font-semibold text-[#242033]">{post.title}</h3>
+              <li key={post.id}>
+                <article className="reveal">
+                  <h3 className="item-title">{post.title}</h3>
                   {post.excerpt && (
-                    <p className="mt-2 max-w-2xl leading-7 text-[#69627B]">{post.excerpt}</p>
+                    <p className="mt-2 max-w-2xl leading-7 text-muted">{post.excerpt}</p>
                   )}
                 </article>
               </li>
@@ -288,34 +345,81 @@ export function HomePage() {
         </section>
       )}
 
-      {loadedProfile && (
-        <section className="page-section" aria-labelledby="contact-heading">
-          <div className="contact-panel">
-            <p className="section-kicker">Contact</p>
-            <h2
-              className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-[#242033] sm:text-5xl"
-              id="contact-heading"
-            >
-              Let’s start a conversation.
-            </h2>
-            {loadedProfile.public_contact_links.length > 0 && (
-              <div className="mt-7 flex flex-wrap gap-3">
-                {loadedProfile.public_contact_links.map((link) => (
+      <section className="page-section" id="contact" aria-labelledby="contact-heading">
+        <div className="contact-panel">
+          <p className="section-kicker">Contact</p>
+          <h2 className="section-title" id="contact-heading">
+            Let’s start a conversation.
+          </h2>
+          {profile.status === 'loading' && <LoadingState label="Loading contact links…" />}
+          {profile.status === 'error' && <ErrorState label="Contact links could not be loaded." />}
+          {profile.status === 'loaded' && !loadedProfile && (
+            <p className="contact-missing" role="status">
+              Contact links have not been published yet.
+            </p>
+          )}
+          {loadedProfile && (
+            <>
+              <div className="contact-cards">
+                {emailLink && (
                   <a
-                    className="secondary-button"
-                    href={link.url}
-                    key={`${link.label}-${link.url}`}
-                    rel={link.url.startsWith('https://') ? 'noopener noreferrer' : undefined}
-                    target={link.url.startsWith('https://') ? '_blank' : undefined}
+                    aria-label={`Email: ${emailLink.label}`}
+                    className="contact-card"
+                    href={emailLink.url}
                   >
-                    {link.label}
+                    <span className="contact-card-icon">
+                      <EnvelopeIcon />
+                    </span>
+                    <span>
+                      <strong>Email</strong>
+                      <small>Get in touch</small>
+                    </span>
                   </a>
-                ))}
+                )}
+                {linkedInLink && (
+                  <a
+                    aria-label={`LinkedIn: ${linkedInLink.label}`}
+                    className="contact-card"
+                    href={linkedInLink.url}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    <span className="contact-card-icon">
+                      <LinkedInIcon />
+                    </span>
+                    <span>
+                      <strong>LinkedIn</strong>
+                      <small>Connect professionally</small>
+                    </span>
+                  </a>
+                )}
+                {gitHubLink && (
+                  <a
+                    aria-label={`GitHub: ${gitHubLink.label}`}
+                    className="contact-card"
+                    href={gitHubLink.url}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    <span className="contact-card-icon">
+                      <GitHubIcon />
+                    </span>
+                    <span>
+                      <strong>GitHub</strong>
+                      <small>Explore my work</small>
+                    </span>
+                  </a>
+                )}
               </div>
-            )}
-          </div>
-        </section>
-      )}
+              {missingContactLinks.length > 0 && (
+                <p className="contact-missing" role="status">
+                  Links not configured in the published profile: {missingContactLinks.join(', ')}.
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      </section>
     </div>
   )
 }
